@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        /* ===== BASE VARIABLES & RESET ===== */
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --gray: #000000;
+            --accent: #000000;
+            --border-width: 2px;
+            --border-radius: 0px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--white);
+            color: var(--black);
+            line-height: 1.6;
+            overflow-x: hidden;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* ===== CANVAS STYLES ===== */
+        #sphere-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: #ffffff;
+            cursor: grab;
+        }
+        
+        /* ===== LOGIN CONTAINER ===== */
+        .login-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 1.5rem;
+            background: var(--white);
+            border: var(--border-width) solid var(--black);
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+            transition: all 0.3s ease;
+            margin: 2rem;
+        }
+        
+        .login-container.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--black);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+        }
+        
+        .logo-icon {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+        
+        .login-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+        }
+        
+        .login-subtitle {
+            color: var(--gray);
+            font-size: 0.75rem;
+        }
+        
+        /* ===== TABLE-LIKE FORM STYLES ===== */
+        .login-form {
+            display: table;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .form-row {
+            display: table-row;
+        }
+        
+        .form-label {
+            display: table-cell;
+            padding: 0.75rem 1rem 0.75rem 0;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            width: 120px;
+            border-bottom: 1px solid var(--black);
+        }
+        
+        .form-input-cell {
+            display: table-cell;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--black);
+            vertical-align: middle;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: var(--border-width) solid var(--black);
+            background: var(--white);
+            color: var(--black);
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--white);
+        }
+        
+        .form-input::placeholder {
+            color: var(--gray);
+        }
+        
+        .password-toggle {
+            position: relative;
+        }
+        
+        .password-toggle-btn {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        
+        .password-toggle-btn:hover {
+            color: var(--black);
+        }
+        
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: var(--border-width) solid var(--black);
+            font-family: inherit;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--white);
+            color: var(--black);
+        }
+        
+        .btn:hover {
+            background: var(--black);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-primary {
+            background: var(--black);
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            background: var(--white);
+            color: var(--black);
+        }
+        
+        .form-actions {
+            display: table-row;
+        }
+        
+        .form-actions .form-label {
+            border-bottom: none;
+        }
+        
+        .form-actions .form-input-cell {
+            border-bottom: none;
+            padding-top: 1rem;
+        }
+        
+        /* ===== LINKS ===== */
+        .form-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+        }
+        
+        .form-link {
+            color: var(--black);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .form-link:hover {
+            color: var(--gray);
+        }
+        
+        /* ===== DIVIDER ===== */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            gap: 1rem;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--black);
+        }
+        
+        .divider-text {
+            font-size: 0.75rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* ===== SOCIAL LOGIN ===== */
+        .social-login {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border: var(--border-width) solid var(--black);
+            background: var(--white);
+            color: var(--black);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: var(--transition);
+        }
+        
+        .social-btn:hover {
+            background: var(--black);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+        
+        /* ===== ERROR MESSAGES ===== */
+        .error-message {
+            color: var(--black);
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--black);
+            background: var(--white);
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        /* ===== LOADING STATE ===== */
+        .btn.loading {
+            position: relative;
+            color: transparent;
+        }
+        
+        .btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--black);
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* ===== ZOOM INSTRUCTIONS ===== */
+        .zoom-instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-family: Inter, sans-serif;
+            font-size: 14px;
+            z-index: 1000;
+            text-align: center;
+            animation: fadeInOut 10s ease-in-out;
+            pointer-events: none;
+            border: 2px solid var(--black);
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            20% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+            
+            .form-label {
+                width: 100px;
+                font-size: 0.75rem;
+            }
+            
+            .form-links {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-start;
+            }
+            
+            .zoom-instructions {
+                font-size: 12px;
+                padding: 10px 15px;
+                bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas for interactive sphere will be inserted here by JavaScript -->
+    
+    <div class="login-container" style="display: none;">
+        <div class="login-header">
+            <div class="logo" id="logo">
+                <i class="fas fa-code logo-icon"></i>
+                Nova
+            </div>
+            <h1 class="login-title" id="login-title">Welcome Back</h1>
+            <p class="login-subtitle" id="login-subtitle">Sign in to your account to continue</p>
+        </div>
+        
+        <form class="login-form" id="login-form">
+            <div class="form-row">
+                <label for="email" class="form-label" id="email-label">Email</label>
+                <div class="form-input-cell">
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-input" 
+                        placeholder="Enter your email"
+                        required
+                    >
+                    <div class="error-message" id="email-error"></div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <label for="password" class="form-label" id="password-label">Password</label>
+                <div class="form-input-cell">
+                    <div class="password-toggle">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Enter your password"
+                            required
+                        >
+                        <button type="button" class="password-toggle-btn" id="toggle-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" id="password-error"></div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <div class="form-label"></div>
+                <div class="form-input-cell">
+                    <button type="submit" class="btn btn-primary" id="login-btn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Sign In
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <div class="form-links">
+            <label class="form-link" id="remember-label">
+                <input type="checkbox" id="remember" name="remember" style="margin-right: 0.5rem;">
+                Remember me
+            </label>
+            <a href="/forgot-password" class="form-link" id="forgot-link">Forgot password?</a>
+        </div>
+        
+        <div class="divider">
+            <span class="divider-text" id="divider-text">or</span>
+        </div>
+        
+        <div class="social-login">
+            <a href="/auth/google" class="social-btn" id="google-btn">
+                <i class="fab fa-google"></i>
+                Continue with Google
+            </a>
+            <a href="/auth/github" class="social-btn" id="github-btn">
+                <i class="fab fa-github"></i>
+                Continue with GitHub
+            </a>
+        </div>
+        
+        <div class="form-links" style="margin-top: 1.5rem; justify-content: center;">
+            <span id="signup-text">Don't have an account?</span>
+            <a href="/signup" class="form-link" id="signup-link">Sign up</a>
+        </div>
+    </div>
+
+    <script>
+        // Interactive Sphere Animation - Zoom to Fill Screen
+        console.log('Loading Nova Login Experience...');
+
+        // Wait for DOM to be ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, starting initialization...');
+            
+            // Hide login form initially
+            const loginContainer = document.querySelector('.login-container');
+            if (loginContainer) {
+                loginContainer.style.display = 'none';
+                console.log('Login container hidden');
+            }
+            
+            // Create the interactive sphere
+            createInteractiveSphere();
+            
+            // Initialize login form functionality
+            initLoginForm();
+            
+            // Add instructions
+            addInstructions();
+        });
+
+        function createInteractiveSphere() {
+            console.log('Creating interactive sphere...');
+            
+            // Create canvas
+            const canvas = document.createElement('canvas');
+            canvas.id = 'sphere-canvas';
+            canvas.style.position = 'fixed';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.zIndex = '1';
+            canvas.style.background = '#ffffff';
+            canvas.style.cursor = 'grab';
+            
+            document.body.insertBefore(canvas, document.body.firstChild);
+            console.log('Canvas created and added to body');
+            
+            const ctx = canvas.getContext('2d');
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            let zoomLevel = 1;
+            let time = 0;
+            let isAnimating = false;
+            let hasTriggeredLogin = false;
+            let animationId = null;
+            
+            // Resize canvas
+            function resizeCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.scale(dpr, dpr);
+                console.log(`Canvas resized to: ${rect.width}x${rect.height}`);
+            }
+            
+            // Initial resize
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Create dots - More abstract and dense
+            const dots = [];
+            const dotCount = 300; // Increased from 100 to 300
+            const sphereRadius = 60;
+            
+            console.log(`Creating ${dotCount} abstract dots...`);
+            
+            for (let i = 0; i < dotCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                
+                const x = sphereRadius * Math.sin(phi) * Math.cos(theta);
+                const y = sphereRadius * Math.sin(phi) * Math.sin(theta);
+                const z = sphereRadius * Math.cos(phi);
+                
+                // More varied and abstract dot properties
+                const sizeVariation = Math.random();
+                const opacityVariation = Math.random();
+                
+                dots.push({
+                    x: x,
+                    y: y, 
+                    z: z,
+                    originalX: x,
+                    originalY: y,
+                    originalZ: z,
+                    size: 1 + sizeVariation * 4, // More varied sizes (1-5)
+                    baseSize: 1 + sizeVariation * 4,
+                    opacity: 0.3 + opacityVariation * 0.7, // More varied opacity (0.3-1.0)
+                    baseOpacity: 0.3 + opacityVariation * 0.7,
+                    speed: 0.05 + Math.random() * 0.15, // More varied speeds
+                    pulsePhase: Math.random() * Math.PI * 2, // Add pulsing effect
+                    pulseSpeed: 0.02 + Math.random() * 0.03,
+                    colorVariation: Math.random() // For subtle color variations
+                });
+            }
+            
+            console.log(`Created ${dots.length} dots`);
+            
+            // Mouse events
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+            });
+            
+            // Zoom with mouse wheel
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                const newZoomLevel = Math.max(0.5, Math.min(5, zoomLevel + delta));
+                
+                console.log(`Zoom level: ${newZoomLevel.toFixed(2)}`);
+                
+                // Check if zoom level is high enough to trigger expansion
+                if (newZoomLevel >= 2.5 && !hasTriggeredLogin && !isAnimating) {
+                    hasTriggeredLogin = true;
+                    isAnimating = true;
+                    triggerDotExpansion();
+                }
+                
+                zoomLevel = newZoomLevel;
+            }, { passive: false });
+            
+            // Double-click to zoom
+            canvas.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                const delta = 0.5;
+                const newZoomLevel = Math.max(0.5, Math.min(5, zoomLevel + delta));
+                
+                console.log(`Double-click zoom: ${newZoomLevel.toFixed(2)}`);
+                
+                if (newZoomLevel >= 2.5 && !hasTriggeredLogin && !isAnimating) {
+                    hasTriggeredLogin = true;
+                    isAnimating = true;
+                    triggerDotExpansion();
+                }
+                
+                zoomLevel = newZoomLevel;
+            });
+            
+            function triggerDotExpansion() {
+                console.log('🎯 Zoom level reached threshold - triggering dot expansion!');
+                
+                // Stop the normal animation
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                
+                const screenWidth = window.innerWidth;
+                const screenHeight = window.innerHeight;
+                const maxExpansionSize = Math.max(screenWidth, screenHeight) / 8;
+                
+                if (typeof anime !== 'undefined') {
+                    // Animate dots expanding
+                    anime({
+                        targets: dots,
+                        size: {
+                            value: maxExpansionSize,
+                            duration: 2000,
+                            easing: 'easeOutExpo'
+                        },
+                        opacity: {
+                            value: 1,
+                            duration: 2000,
+                            easing: 'easeOutExpo'
+                        },
+                        update: function(anim) {
+                            drawFrame(true);
+                        },
+                        complete: function() {
+                            showLoginForm();
+                        }
+                    });
+                    
+                    // Continue zooming in
+                    anime({
+                        targets: { zoom: zoomLevel },
+                        zoom: 6,
+                        duration: 2000,
+                        easing: 'easeOutExpo',
+                        update: function(anim) {
+                            zoomLevel = anim.animatables[0].target.zoom;
+                        }
+                    });
+                } else {
+                    // Fallback
+                    console.log('Anime.js not available, using fallback');
+                    showLoginForm();
+                }
+            }
+            
+            function showLoginForm() {
+                console.log('Showing login form...');
+                
+                if (typeof anime !== 'undefined') {
+                    anime({
+                        targets: canvas,
+                        opacity: 0,
+                        duration: 800,
+                        easing: 'easeOutExpo',
+                        complete: () => {
+                            canvas.style.display = 'none';
+                            animateLoginForm();
+                        }
+                    });
+                } else {
+                    canvas.style.display = 'none';
+                    animateLoginForm();
+                }
+            }
+            
+            function animateLoginForm() {
+                const loginContainer = document.querySelector('.login-container');
+                if (loginContainer) {
+                    loginContainer.style.display = 'block';
+                    
+                    if (typeof anime !== 'undefined') {
+                        anime({
+                            targets: loginContainer,
+                            opacity: [0, 1],
+                            scale: [0.8, 1],
+                            translateY: [20, 0],
+                            duration: 1000,
+                            easing: 'easeOutElastic(1, .8)'
+                        });
+                    } else {
+                        loginContainer.style.opacity = '1';
+                        loginContainer.style.transform = 'scale(1) translateY(0)';
+                    }
+                }
+            }
+            
+            function drawFrame(isExpanding = false) {
+                const dpr = window.devicePixelRatio || 1;
+                const canvasWidth = canvas.width / dpr;
+                const canvasHeight = canvas.height / dpr;
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                if (!isExpanding) {
+                    time += 0.015;
+                }
+                
+                const centerX = canvasWidth / 2;
+                const centerY = canvasHeight / 2;
+                
+                // Draw dots with abstract effects
+                dots.forEach((dot) => {
+                    let x, y, z;
+                    
+                    if (isExpanding) {
+                        x = dot.x;
+                        y = dot.y;
+                        z = dot.z;
+                    } else {
+                        // Rotate sphere with more complex motion
+                        const rotationX = time * (0.08 + dot.speed * 0.5);
+                        const rotationY = time * (0.12 + dot.speed * 0.3);
+                        const rotationZ = time * (0.05 + dot.speed * 0.2);
+                        
+                        const x1 = dot.originalX * Math.cos(rotationY) - dot.originalZ * Math.sin(rotationY);
+                        const z1 = dot.originalX * Math.sin(rotationY) + dot.originalZ * Math.cos(rotationY);
+                        const y1 = dot.originalY * Math.cos(rotationX) - z1 * Math.sin(rotationX);
+                        z = dot.originalY * Math.sin(rotationX) + z1 * Math.cos(rotationX);
+                        
+                        x = x1;
+                        y = y1;
+                        
+                        dot.x = x;
+                        dot.y = y;
+                        dot.z = z;
+                    }
+                    
+                    // 3D to 2D projection
+                    const scale = 150 / (150 + z);
+                    let screenX = centerX + (x * scale * zoomLevel);
+                    let screenY = centerY + (y * scale * zoomLevel);
+                    
+                    // Mouse interaction with more dynamic response
+                    if (!isExpanding) {
+                        const dx = mouseX - screenX;
+                        const dy = mouseY - screenY;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        const mouseInfluence = 100 + dot.size * 5; // Variable influence based on dot size
+                        
+                        if (distance < mouseInfluence) {
+                            const force = (mouseInfluence - distance) / mouseInfluence;
+                            const pushForce = force * (8 + dot.size * 2);
+                            screenX -= (dx / distance) * pushForce;
+                            screenY -= (dy / distance) * pushForce;
+                        }
+                    }
+                    
+                    // Calculate abstract dot properties
+                    const perspective = Math.max(0.2, Math.min(1, scale));
+                    
+                    // Add pulsing effect
+                    const pulse = Math.sin(time * dot.pulseSpeed + dot.pulsePhase) * 0.3 + 0.7;
+                    const dynamicSize = dot.size * pulse;
+                    const dotSize = dynamicSize * zoomLevel * perspective;
+                    
+                    // Draw dot if visible
+                    if (dotSize > 0.3) {
+                        ctx.save();
+                        // Force pure black with no translucency
+                        ctx.globalAlpha = 1;
+                        ctx.fillStyle = '#000000';
+
+                        // Draw abstract dot shapes (still allowed, but always black)
+                        const shapeType = Math.floor(dot.colorVariation * 3);
+
+                        if (shapeType === 0) {
+                            // Circle
+                            ctx.beginPath();
+                            ctx.arc(screenX, screenY, Math.max(0.5, dotSize), 0, Math.PI * 2);
+                            ctx.fill();
+                        } else if (shapeType === 1) {
+                            // Square with rotation
+                            ctx.save();
+                            ctx.translate(screenX, screenY);
+                            ctx.rotate(time * 0.1 + dot.pulsePhase);
+                            ctx.fillRect(-dotSize/2, -dotSize/2, dotSize, dotSize);
+                            ctx.restore();
+                        } else {
+                            // Triangle
+                            ctx.beginPath();
+                            ctx.moveTo(screenX, screenY - dotSize);
+                            ctx.lineTo(screenX - dotSize * 0.866, screenY + dotSize * 0.5);
+                            ctx.lineTo(screenX + dotSize * 0.866, screenY + dotSize * 0.5);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+
+                        // Remove glow/shadow to avoid any grey/blur artifacts
+                        ctx.restore();
+                    }
+                });
+                
+                // Draw abstract connections between nearby dots
+                if (!isExpanding && zoomLevel > 1.5) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.lineWidth = 0.5;
+                    
+                    for (let i = 0; i < dots.length; i++) {
+                        for (let j = i + 1; j < dots.length; j++) {
+                            const dot1 = dots[i];
+                            const dot2 = dots[j];
+                            
+                            // Calculate 3D distance
+                            const dx = dot1.x - dot2.x;
+                            const dy = dot1.y - dot2.y;
+                            const dz = dot1.z - dot2.z;
+                            const distance3D = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                            
+                            // Only connect nearby dots
+                            if (distance3D < 40) {
+                                // Project both dots to 2D
+                                const scale1 = 150 / (150 + dot1.z);
+                                const scale2 = 150 / (150 + dot2.z);
+                                
+                                const screenX1 = centerX + (dot1.x * scale1 * zoomLevel);
+                                const screenY1 = centerY + (dot1.y * scale1 * zoomLevel);
+                                const screenX2 = centerX + (dot2.x * scale2 * zoomLevel);
+                                const screenY2 = centerY + (dot2.y * scale2 * zoomLevel);
+                                
+                                // Calculate 2D distance
+                                const screenDx = screenX1 - screenX2;
+                                const screenDy = screenY1 - screenY2;
+                                const screenDistance = Math.sqrt(screenDx * screenDx + screenDy * screenDy);
+                                
+                                // Only draw if dots are close on screen
+                                if (screenDistance < 80) {
+                                    const opacity = (1 - screenDistance / 80) * 0.3;
+                                    ctx.globalAlpha = opacity;
+                                    
+                                    ctx.beginPath();
+                                    ctx.moveTo(screenX1, screenY1);
+                                    ctx.lineTo(screenX2, screenY2);
+                                    ctx.stroke();
+                                }
+                            }
+                        }
+                    }
+                    ctx.restore();
+                }
+                
+                // Show zoom level indicator
+                if (zoomLevel > 1.2 && !isExpanding) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                    ctx.font = '14px Inter, Arial, sans-serif';
+                    ctx.fillText(`Zoom: ${zoomLevel.toFixed(1)}x`, 20, 30);
+                    if (zoomLevel >= 2) {
+                        ctx.fillText('Keep zooming to expand!', 20, 55);
+                    }
+                    ctx.restore();
+                }
+            }
+            
+            // Animation loop
+            function animate() {
+                if (!isAnimating) {
+                    drawFrame();
+                }
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            // Start animation
+            animate();
+            console.log('✅ Sphere animation started - scroll to zoom in!');
+        }
+
+        function initLoginForm() {
+            console.log('Initializing login form...');
+            
+            const form = document.getElementById('login-form');
+            const togglePassword = document.getElementById('toggle-password');
+            
+            // Password toggle
+            if (togglePassword) {
+                togglePassword.addEventListener('click', function() {
+                    const passwordInput = document.getElementById('password');
+                    const icon = this.querySelector('i');
+                    
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        passwordInput.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            }
+            
+            // Form submission
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const email = document.getElementById('email').value.trim();
+                    const password = document.getElementById('password').value;
+                    
+                    if (!email || !password) {
+                        alert('Please fill in all fields');
+                        return;
+                    }
+                    
+                    // Show loading state
+                    const loginBtn = document.getElementById('login-btn');
+                    if (loginBtn) {
+                        const originalText = loginBtn.innerHTML;
+                        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+                        loginBtn.disabled = true;
+                        
+                        // Simulate login
+                        setTimeout(() => {
+                            loginBtn.innerHTML = originalText;
+                            loginBtn.disabled = false;
+                            alert('Login successful! (This is a demo)');
+                        }, 2000);
+                    }
+                });
+            }
+            
+            console.log('✅ Login form initialized');
+        }
+
+        function addInstructions() {
+            const instructionDiv = document.createElement('div');
+            instructionDiv.className = 'zoom-instructions';
+            instructionDiv.innerHTML = `
+                <div style="margin-bottom: 5px; font-weight: bold;">
+                    🔍 INTERACTIVE LOGIN
+                </div>
+                <div style="font-size: 0.9em;">
+                    Use mouse wheel to zoom into the sphere
+                </div>
+                <div style="font-size: 0.8em; margin-top: 3px; opacity: 0.9;">
+                    Zoom close enough to reveal the login form
+                </div>
+            `;
+            document.body.appendChild(instructionDiv);
+            
+            // Remove instructions after 10 seconds
+            setTimeout(() => {
+                if (instructionDiv.parentNode) {
+                    instructionDiv.parentNode.removeChild(instructionDiv);
+                }
+            }, 10000);
+        }
+    </script>
+</body>
+</html>
